@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO — إيكو في لبلاد</title>
+<meta name="description" content="ECHO — ملابس شارع بروح ليبية. اطلب مباشرة عبر واتساب.">
+<link rel="icon" href="img/logo-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#000;--paper:#fff;--grey:#f2f2f2;--mid:#6b6b6b;--line:#d9d9d9}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Cairo,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.7}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.bar{background:var(--ink);color:#fff;font-size:.85rem;overflow:hidden;white-space:nowrap;padding:.35rem 0}
+.bar div{display:inline-block;padding-inline-start:100%;animation:run 28s linear infinite}
+.bar span{margin-inline:2rem}
+@keyframes run{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.bar div{animation:none;padding:0}html{scroll-behavior:auto}}
+header{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:.6rem 1.2rem}
+header img{height:44px;display:block}
+nav{display:flex;gap:1.4rem;font-weight:600}
+nav a{text-decoration:none}
+.cartbtn{border:1.5px solid var(--ink);background:none;padding:.3rem 1rem;font-weight:700;border-radius:99px}
+.hero{position:relative;background:var(--ink)}
+.hero img{width:100%;display:block;max-height:86vh;min-height:320px;object-fit:cover}
+.hero a{position:absolute;inset-inline:0;bottom:1.5rem;margin-inline:auto;width:max-content;background:#fff;color:#000;padding:.7rem 2rem;font-weight:800;text-decoration:none}
+section{padding:4rem 1.2rem;max-width:1100px;margin-inline:auto}
+h2{font-size:clamp(1.8rem,5vw,3rem);font-weight:900;line-height:1.2;margin-bottom:1.5rem}
+.shop{display:grid;grid-template-columns:1.1fr 1fr;gap:2.5rem;align-items:start}
+.gal{display:grid;gap:.6rem}
+.gal .main{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--grey)}
+.thumbs{display:flex;gap:.5rem;overflow-x:auto}
+.thumbs img{width:64px;height:80px;object-fit:cover;border:2px solid transparent;cursor:pointer}
+.thumbs img.on{border-color:var(--ink)}
+.tag{display:inline-block;background:var(--ink);color:#fff;font-size:.8rem;padding:.1rem .7rem;margin-bottom:.8rem}
+.price{font-size:1.5rem;font-weight:800;margin:.3rem 0 1rem}
+.sizes{display:flex;gap:.5rem;margin:.5rem 0 1rem}
+.sizes button{width:52px;height:46px;border:1.5px solid var(--ink);background:var(--paper);font-weight:700}
+.sizes button[aria-pressed=true]{background:var(--ink);color:#fff}
+.cta{display:block;width:100%;background:var(--ink);color:#fff;border:0;padding:1rem;font-weight:800;font-size:1.05rem}
+.tag.soon{background:#fff;color:#000;border:1.5px solid #000}
+.cta.ghost{background:#fff;color:#000;border:1.5px solid #000;text-align:center;text-decoration:none;margin-top:.6rem}
+.df select{width:100%;padding:.7rem;border:1.5px solid var(--ink);margin-bottom:.6rem;font:inherit;background:#fff}
+[hidden]{display:none!important}
+.opts{display:grid;gap:.6rem;margin:.7rem 0}
+.opts button{padding:1rem;border:1.5px solid var(--ink);background:#fff;font-weight:800;font-size:1.05rem}
+.opts button:hover{background:var(--ink);color:#fff}
+.df .cta+.cta{margin-top:.5rem}
+.cta:disabled{opacity:.4;cursor:not-allowed}
+.hint{color:var(--mid);font-size:.9rem;margin-top:.5rem}
+.perks{list-style:none;margin:1.5rem 0;border-top:1px solid var(--line)}
+.perks li{padding:.7rem 0;border-bottom:1px solid var(--line)}
+.perks b{display:block}
+details{border-bottom:1px solid var(--line);padding:.9rem 0}
+summary{font-weight:700;cursor:pointer}
+details p{color:var(--mid);margin-top:.5rem}
+.story{background:var(--ink);color:#fff;max-width:none}
+.story>div{max-width:1100px;margin-inline:auto}
+.story p{max-width:60ch;color:#ddd;font-size:1.1rem}
+.empty{padding:3rem 1rem;text-align:center;border:1.5px dashed var(--line)}
+footer{background:var(--grey);padding:2.5rem 1.2rem;text-align:center}
+footer img{height:56px;margin-bottom:.8rem}
+footer p{color:var(--mid);font-size:.9rem}
+#drawer{position:fixed;inset-block:0;inset-inline-start:0;width:min(400px,100%);background:#fff;z-index:40;transform:translateX(-105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:0 0 40px #0004}
+#drawer.open{transform:none}
+#veil{position:fixed;inset:0;background:#0007;z-index:30;display:none}
+#veil.open{display:block}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.2rem;border-bottom:1px solid var(--line);font-weight:800}
+.dh button{border:0;background:none;font-size:1.6rem}
+#items{flex:1;overflow:auto;padding:1rem 1.2rem}
+.it{display:flex;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--line);align-items:center}
+.it img{width:56px;height:70px;object-fit:cover}
+.it div{flex:1}
+.it small{color:var(--mid)}
+.it button{border:1px solid var(--line);background:none;width:28px;height:28px}
+.df{padding:1rem 1.2rem;border-top:1px solid var(--line)}
+.df input{width:100%;padding:.7rem;border:1.5px solid var(--ink);margin-bottom:.6rem;font:inherit}
+.tot{display:flex;justify-content:space-between;font-weight:800;margin-bottom:.8rem}
+@media(max-width:760px){.shop{grid-template-columns:1fr}nav{display:none}section{padding:2.5rem 1rem}}
+</style>
+</head>
+<body>
+
+<div class="bar"><div><span>الكوليكشن الأولى متوفرة الآن</span><span>توصيل لكل المدن</span><span>ECHO — إيكو في لبلاد</span></div></div>
+
+<header>
+  <a href="#top"><img src="img/logo-black.png" alt="ECHO"></a>
+  <nav><a href="#buy">المتجر</a><a href="#story">قصتنا</a><a href="#faq">أسئلة</a></nav>
+  <button class="cartbtn" id="openCart">السلة <span id="count">0</span></button>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <img src="img/hero.jpg" alt="ECHO — إيكو في لبلاد، خلفية من نسيج ليبي تقليدي">
+    <a href="#buy">تسوّق الآن</a>
+  </div>
+
+  <section id="buy">
+    <h2>الكوليكشن الأولى</h2>
+    <div id="shop"></div>
+  </section>
+
+  <section class="story" id="story"><div>
+    <h2>قطعة من بلادنا، تلبسها في الشارع</h2>
+    <p>ECHO ماركة ملابس ليبية. نقشات النسيج التقليدي الي كبرنا نشوفوها في بيوتنا تتحول لقطع نلبسوها كل يوم. نفس الروح، بقصّة شارع.</p>
+  </div></section>
+
+  <section id="faq">
+    <h2>أسئلة</h2>
+    <details><summary>كيف نطلب؟</summary><p>تختار القطعة والمقاس، تضيفها للسلة، وتضغط "أرسل الطلب". يفتح لك واتساب برسالة جاهزة، ونأكد معاك التفاصيل.</p></details>
+    <details><summary>كيف ندفع؟</summary><p id="faqpay"></p></details>
+    <details><summary>كم يوصل الطلب؟</summary><p>نأكدو معاك وقت التوصيل وسعره على واتساب حسب مدينتك.</p></details>
+    <details><summary>كيف نختار المقاس؟</summary><p>القصّة واسعة (oversize). لو تحب لبسة مظبوطة خذ مقاس أصغر.</p></details>
+  </section>
+</main>
+
+<footer>
+  <img src="img/logo-black.png" alt="ECHO">
+  <p><a href="https://wa.me/218920123111">واتساب: 218920123111+</a></p>
+  <p>© 2026 ECHO — إيكو في لبلاد</p>
+</footer>
+
+<div id="veil"></div>
+<aside id="drawer" aria-label="السلة">
+  <div class="dh"><span>السلة</span><button id="closeCart" aria-label="إغلاق">×</button></div>
+  <div id="items"></div>
+  <div class="df">
+    <div class="tot"><span>المجموع</span><span id="total">0 د.ل</span></div>
+    <div id="st0">
+      <input id="cname" placeholder="الاسم" autocomplete="name">
+      <button class="cta" id="next">أكمل الطلب</button>
+    </div>
+    <div id="st1" hidden>
+      <b>اختر طريقة الدفع</b>
+      <div class="opts" id="paybtns"></div>
+      <button class="cta ghost" data-back="0">رجوع</button>
+    </div>
+    <div id="st2" hidden>
+      <b>اختر موقع التوصيل</b>
+      <p class="hint" id="paysel" style="margin:.2rem 0 .6rem"></p>
+      <input id="ccity" list="cities" placeholder="المدينة والعنوان" autocomplete="street-address">
+      <datalist id="cities"></datalist>
+      <button class="cta" id="send">أرسل الطلب</button>
+      <button class="cta ghost" data-back="1">رجوع</button>
+    </div>
+    <div id="st3" hidden>
+      <b>وصل طلبك</b>
+      <p class="hint" style="margin:.4rem 0 1rem">بنتواصلو معاك قريب على واتساب لتأكيد الطلب.</p>
+      <button class="cta" id="done">تمام</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+/* ===== عدّل هنا ===== */
+const WHATSAPP = "218920123111";
+const ORDER_API = ""; // رابط الـ Worker بعد ما تنشره. لو فاضي، الطلب يمشي عبر واتساب الزبون.
+const CURRENCY = "د.ل";
+const PAYMENT = ["كاش","تحويل مصرفي"];
+const CITY_HINTS = ["طرابلس","بنغازي","مصراتة","الزاوية","سبها"]; // اقتراحات فقط، الزبون يقدر يكتب أي مكان
+// soon:true = المنتج يظهر "قريباً" بدون شراء. اشطبها أو خليها false لما يتوفر.
+// أضف القطع هنا. images: مسارات الصور داخل مجلد img
+const PRODUCTS = [
+  {id:"echo-01", name:"اسم القطعة", sub:"تيشرت أكمام طويلة", price:120, color:"أسود", soon:false, sizes:["S","M","L","XL"],
+   desc:"اكتب وصف القطعة هنا: الخامة، القصّة، التفاصيل.", images:["img/hero.jpg"]}
+];
+/* ==================== */
+
+const $=s=>document.querySelector(s);
+let cart=[];
+try{cart=JSON.parse(localStorage.getItem("echo_cart")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("echo_cart",JSON.stringify(cart))}catch(e){}};
+
+function renderShop(){
+  const box=$("#shop");
+  if(!PRODUCTS.length){box.innerHTML='<div class="empty"><b>القطع الجاية قريب.</b><br>تابعنا على واتساب ونعلمك أول بأول.</div>';return}
+  box.innerHTML="";
+  PRODUCTS.forEach(p=>{
+    let size=null,img=0;
+    const el=document.createElement("article");el.className="shop";el.style.marginBottom="3rem";
+    el.innerHTML=`<div class="gal"><img class="main" src="${p.images[0]}" alt="${p.name}"><div class="thumbs">${p.images.length>1?p.images.map((s,i)=>`<img src="${s}" alt="صورة ${i+1}" class="${i?"":"on"}">`).join(""):""}</div></div>
+    <div><span class="tag${p.soon?" soon":""}">${p.soon?"قريباً":"إصدار محدود"}</span><h3 style="font-size:1.8rem;font-weight:900">${p.name}</h3><div>${p.sub}</div>
+    <div class="price">${p.price} ${CURRENCY}</div><div>اللون: ${p.color}</div>
+    <div style="margin-top:.8rem;font-weight:700">المقاس</div><div class="sizes">${p.sizes.map(s=>`<button aria-pressed="false">${s}</button>`).join("")}</div>
+    ${p.soon?`<button class="cta" disabled>قريباً</button><a class="cta ghost" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("أبي أعرف لما ينزل: "+p.name)}">أعلمني لما يتوفر</a>`:`<button class="cta add" disabled>اختر المقاس</button>`}<div class="hint">القصّة واسعة. لو تحب لبسة مظبوطة خذ مقاس أصغر.</div>
+    <ul class="perks"><li><b>الدفع</b>${PAYMENT.join(" • ")}</li></ul>
+    <p>${p.desc}</p></div>`;
+    const add=el.querySelector(".add");if(!add){box.appendChild(el);return}
+    if(p.soon)el.querySelectorAll(".sizes button").forEach(b=>b.disabled=true);
+    el.querySelectorAll(".sizes button").forEach(b=>b.onclick=()=>{
+      el.querySelectorAll(".sizes button").forEach(x=>x.setAttribute("aria-pressed","false"));
+      b.setAttribute("aria-pressed","true");size=b.textContent;add.disabled=false;add.textContent=`أضف للسلة — ${p.price} ${CURRENCY}`});
+    el.querySelectorAll(".thumbs img").forEach((t,i)=>t.onclick=()=>{el.querySelector(".main").src=p.images[i];el.querySelectorAll(".thumbs img").forEach(x=>x.classList.remove("on"));t.classList.add("on")});
+    add.onclick=()=>{const k=p.id+"|"+size;const f=cart.find(c=>c.k===k);f?f.q++:cart.push({k,id:p.id,size,q:1});save();renderCart();openCart()};
+    box.appendChild(el);
+  });
+}
+function renderCart(){
+  const items=$("#items");let tot=0,n=0;
+  items.innerHTML=cart.length?"":'<p class="hint">السلة فاضية.</p>';
+  cart.forEach((c,i)=>{const p=PRODUCTS.find(x=>x.id===c.id);if(!p)return;tot+=p.price*c.q;n+=c.q;
+    const r=document.createElement("div");r.className="it";
+    r.innerHTML=`<img src="${p.images[0]}" alt=""><div><b>${p.name}</b><br><small>المقاس ${c.size} — ${p.price} ${CURRENCY}</small></div><button aria-label="نقص">−</button><span>${c.q}</span><button aria-label="زيد">+</button>`;
+    const [m,pl]=r.querySelectorAll("button");
+    m.onclick=()=>{c.q--;if(c.q<1)cart.splice(i,1);save();renderCart()};
+    pl.onclick=()=>{c.q++;save();renderCart()};
+    items.appendChild(r)});
+  $("#count").textContent=n;$("#total").textContent=tot+" "+CURRENCY;
+}
+function openCart(){$("#drawer").classList.add("open");$("#veil").classList.add("open")}
+function closeCart(){$("#drawer").classList.remove("open");$("#veil").classList.remove("open")}
+$("#openCart").onclick=openCart;$("#closeCart").onclick=closeCart;$("#veil").onclick=closeCart;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
+let pay="";
+function step(n){[0,1,2,3].forEach(i=>$("#st"+i).hidden=i!==n)}
+$("#next").onclick=()=>{
+  if(!cart.length){alert("السلة فاضية");return}
+  if(!$("#cname").value.trim()){alert("اكتب اسمك");return}
+  step(1)};
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>step(+b.dataset.back));
+$("#paybtns").innerHTML=PAYMENT.map(x=>`<button>${x}</button>`).join("");
+document.querySelectorAll("#paybtns button").forEach(b=>b.onclick=()=>{pay=b.textContent;$("#paysel").textContent="الدفع: "+pay;step(2)});
+$("#cities").innerHTML=CITY_HINTS.map(c=>`<option value="${c}">`).join("");
+$("#send").onclick=async()=>{
+  const name=$("#cname").value.trim(),city=$("#ccity").value.trim();
+  if(!city){alert("اكتب موقع التوصيل");return}
+  let tot=0;const lines=cart.map(c=>{const p=PRODUCTS.find(x=>x.id===c.id);tot+=p.price*c.q;return `${p.name} | مقاس ${c.size} | الكمية ${c.q} | ${p.price*c.q} ${CURRENCY}`});
+  const total=tot+" "+CURRENCY;
+  const wa=()=>{const msg=`طلب جديد من موقع ECHO\n${lines.map(l=>"- "+l).join("\n")}\nالمجموع: ${total}\nالدفع: ${pay}\nالاسم: ${name}\nموقع التوصيل: ${city}`;
+    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank")};
+  if(!ORDER_API){wa();step(0);return}
+  const btn=$("#send");btn.disabled=true;btn.textContent="جاري الإرسال...";
+  try{
+    const r=await fetch(ORDER_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,place:city,pay,items:lines,total})});
+    const j=await r.json();
+    if(!j.ok)throw new Error("fail");
+    cart=[];save();renderCart();$("#ccity").value="";step(3);
+  }catch(e){
+    alert("ما وصلش الطلب. تأكد من الإنترنت وجرب مرة ثانية.");
+  }
+  btn.disabled=false;btn.textContent="أرسل الطلب";
+};
+$("#done").onclick=()=>{closeCart();step(0)};
+$("#faqpay").textContent=PAYMENT.join(" • ");
+renderShop();renderCart();
+</script>
+</body>
+</html>
