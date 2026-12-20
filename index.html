@@ -195,7 +195,7 @@ function renderShop(){
     el.innerHTML=`<div class="gal"><img class="main" src="${p.images[0]}" alt="${p.name}"><div class="thumbs">${p.images.length>1?p.images.map((s,i)=>`<img src="${s}" alt="صورة ${i+1}" class="${i?"":"on"}">`).join(""):""}</div></div>
     <div><span class="tag${p.soon?" soon":""}">${p.soon?"قريباً":"إصدار محدود"}</span><h3 style="font-size:1.8rem;font-weight:900">${p.name}</h3>
     ${p.soon?"":`<div class="price">${p.price} ${CURRENCY}</div>`}${(p.colors&&p.colors.length>1)?`<div style="margin-top:.8rem;font-weight:700">اللون</div><div class="colorsel">${p.colors.map(c=>`<button aria-pressed="false">${c}</button>`).join("")}</div>`:`<div>${(p.colors&&p.colors[0])||p.color?"اللون: "+((p.colors&&p.colors[0])||p.color):""}</div>`}
-    <div style="margin-top:.8rem;font-weight:700">المقاس</div><div class="sizes">${p.sizes.map(s=>`<button aria-pressed="false">${s}</button>`).join("")}</div>
+    ${p.soon?"":`<div style="margin-top:.8rem;font-weight:700">المقاس</div><div class="sizes">${p.sizes.map(s=>`<button aria-pressed="false">${s}</button>`).join("")}</div>`}
     ${p.soon?`<button class="cta" disabled>قريباً</button><a class="cta ghost" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("أبي أعرف لما ينزل: "+p.name)}">أعلمني لما يتوفر</a>`:`<button class="cta add" disabled>اختر المقاس</button>`}<div class="hint">القصّة واسعة. لو تحب لبسة مظبوطة خذ مقاس أصغر.</div>
     <ul class="perks"><li><b>الدفع</b>${PAYMENT.join(" • ")}</li></ul>
     <p>${p.desc}</p></div>`;
