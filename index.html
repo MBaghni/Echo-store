@@ -52,6 +52,10 @@ h2{font-size:clamp(1.8rem,5vw,3rem);font-weight:900;line-height:1.2;margin-botto
 .opts button{padding:1rem;border:1.5px solid var(--ink);background:#fff;font-weight:800;font-size:1.05rem}
 .opts button:hover{background:var(--ink);color:#fff}
 .df .cta+.cta{margin-top:.5rem}
+.colorsel{display:flex;gap:.5rem;margin:.5rem 0 1rem;flex-wrap:wrap}
+.colorsel button{padding:0 16px;height:46px;border:1.5px solid var(--ink);background:var(--paper);font-weight:700}
+.colorsel button[aria-pressed=true]{background:var(--ink);color:#fff}
+.grp{font-size:1.4rem;font-weight:900;margin:2rem 0 1rem;padding-bottom:.4rem;border-bottom:2px solid var(--ink)}
 .cta:disabled{opacity:.4;cursor:not-allowed}
 .hint{color:var(--mid);font-size:.9rem;margin-top:.5rem}
 .perks{list-style:none;margin:1.5rem 0;border-top:1px solid var(--line)}
@@ -87,7 +91,7 @@ footer p{color:var(--mid);font-size:.9rem}
 </head>
 <body>
 
-<div class="bar"><div><span>الكوليكشن الأولى متوفرة الآن</span><span>توصيل لكل المدن</span><span>ECHO — إيكو في لبلاد</span></div></div>
+<div class="bar"><div><span>توصيل لكل المدن</span><span>ECHO — إيكو في لبلاد</span></div></div>
 
 <header>
   <a href="#top"><img src="img/logo-black.png" alt="ECHO"></a>
@@ -102,7 +106,7 @@ footer p{color:var(--mid);font-size:.9rem}
   </div>
 
   <section id="buy">
-    <h2>الكوليكشن الأولى</h2>
+    <h2>المتجر</h2>
     <div id="shop"></div>
   </section>
 
@@ -157,6 +161,9 @@ footer p{color:var(--mid);font-size:.9rem}
   </div>
 </aside>
 
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
 <script>
 /* ===== عدّل هنا ===== */
 const WHATSAPP = "218920123111";
@@ -166,13 +173,11 @@ const PAYMENT = ["كاش","تحويل مصرفي"];
 const CITY_HINTS = ["طرابلس","بنغازي","مصراتة","الزاوية","سبها"]; // اقتراحات فقط، الزبون يقدر يكتب أي مكان
 // soon:true = المنتج يظهر "قريباً" بدون شراء. اشطبها أو خليها false لما يتوفر.
 // أضف القطع هنا. images: مسارات الصور داخل مجلد img
-const PRODUCTS = [
-  {id:"echo-01", name:"اسم القطعة", sub:"تيشرت أكمام طويلة", price:120, color:"أسود", soon:false, sizes:["S","M","L","XL"],
-   desc:"اكتب وصف القطعة هنا: الخامة، القصّة، التفاصيل.", images:["img/hero.jpg"]}
-];
+let PRODUCTS = []; // المنتجات تجي من لوحة التحكم (admin.html)
 /* ==================== */
 
 const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let cart=[];
 try{cart=JSON.parse(localStorage.getItem("echo_cart")||"[]")}catch(e){}
 const save=()=>{try{localStorage.setItem("echo_cart",JSON.stringify(cart))}catch(e){}};
@@ -181,12 +186,15 @@ function renderShop(){
   const box=$("#shop");
   if(!PRODUCTS.length){box.innerHTML='<div class="empty"><b>القطع الجاية قريب.</b><br>تابعنا على واتساب ونعلمك أول بأول.</div>';return}
   box.innerHTML="";
-  PRODUCTS.forEach(p=>{
-    let size=null,img=0;
+  const order=[...new Set(PRODUCTS.map(p=>p.sub||""))];
+  let last=null;
+  order.flatMap(g=>PRODUCTS.filter(p=>(p.sub||"")===g)).forEach(p=>{
+    if((p.sub||"")!==last){last=p.sub||"";if(last){const h=document.createElement("h3");h.className="grp";h.innerHTML=last;box.appendChild(h)}}
+    let size=null,color=null;const need=!!(p.colors&&p.colors.length>1);if(!need&&p.colors&&p.colors.length===1)color=p.colors[0];
     const el=document.createElement("article");el.className="shop";el.style.marginBottom="3rem";
     el.innerHTML=`<div class="gal"><img class="main" src="${p.images[0]}" alt="${p.name}"><div class="thumbs">${p.images.length>1?p.images.map((s,i)=>`<img src="${s}" alt="صورة ${i+1}" class="${i?"":"on"}">`).join(""):""}</div></div>
-    <div><span class="tag${p.soon?" soon":""}">${p.soon?"قريباً":"إصدار محدود"}</span><h3 style="font-size:1.8rem;font-weight:900">${p.name}</h3><div>${p.sub}</div>
-    <div class="price">${p.price} ${CURRENCY}</div><div>اللون: ${p.color}</div>
+    <div><span class="tag${p.soon?" soon":""}">${p.soon?"قريباً":"إصدار محدود"}</span><h3 style="font-size:1.8rem;font-weight:900">${p.name}</h3>
+    ${p.soon?"":`<div class="price">${p.price} ${CURRENCY}</div>`}${(p.colors&&p.colors.length>1)?`<div style="margin-top:.8rem;font-weight:700">اللون</div><div class="colorsel">${p.colors.map(c=>`<button aria-pressed="false">${c}</button>`).join("")}</div>`:`<div>${(p.colors&&p.colors[0])||p.color?"اللون: "+((p.colors&&p.colors[0])||p.color):""}</div>`}
     <div style="margin-top:.8rem;font-weight:700">المقاس</div><div class="sizes">${p.sizes.map(s=>`<button aria-pressed="false">${s}</button>`).join("")}</div>
     ${p.soon?`<button class="cta" disabled>قريباً</button><a class="cta ghost" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("أبي أعرف لما ينزل: "+p.name)}">أعلمني لما يتوفر</a>`:`<button class="cta add" disabled>اختر المقاس</button>`}<div class="hint">القصّة واسعة. لو تحب لبسة مظبوطة خذ مقاس أصغر.</div>
     <ul class="perks"><li><b>الدفع</b>${PAYMENT.join(" • ")}</li></ul>
@@ -195,9 +203,13 @@ function renderShop(){
     if(p.soon)el.querySelectorAll(".sizes button").forEach(b=>b.disabled=true);
     el.querySelectorAll(".sizes button").forEach(b=>b.onclick=()=>{
       el.querySelectorAll(".sizes button").forEach(x=>x.setAttribute("aria-pressed","false"));
-      b.setAttribute("aria-pressed","true");size=b.textContent;add.disabled=false;add.textContent=`أضف للسلة — ${p.price} ${CURRENCY}`});
+      b.setAttribute("aria-pressed","true");size=b.textContent;upd()});
+    el.querySelectorAll(".colorsel button").forEach(b=>b.onclick=()=>{
+      el.querySelectorAll(".colorsel button").forEach(x=>x.setAttribute("aria-pressed","false"));
+      b.setAttribute("aria-pressed","true");color=b.textContent;upd()});
+    const upd=()=>{if(size&&(!need||color)){add.disabled=false;add.textContent=`أضف للسلة — ${p.price} ${CURRENCY}`}else{add.disabled=true;add.textContent=!size?"اختر المقاس":"اختر اللون"}};
     el.querySelectorAll(".thumbs img").forEach((t,i)=>t.onclick=()=>{el.querySelector(".main").src=p.images[i];el.querySelectorAll(".thumbs img").forEach(x=>x.classList.remove("on"));t.classList.add("on")});
-    add.onclick=()=>{const k=p.id+"|"+size;const f=cart.find(c=>c.k===k);f?f.q++:cart.push({k,id:p.id,size,q:1});save();renderCart();openCart()};
+    add.onclick=()=>{const k=p.id+"|"+size+"|"+(color||"");const f=cart.find(c=>c.k===k);f?f.q++:cart.push({k,id:p.id,size,color,q:1});save();renderCart();openCart()};
     box.appendChild(el);
   });
 }
@@ -206,7 +218,7 @@ function renderCart(){
   items.innerHTML=cart.length?"":'<p class="hint">السلة فاضية.</p>';
   cart.forEach((c,i)=>{const p=PRODUCTS.find(x=>x.id===c.id);if(!p)return;tot+=p.price*c.q;n+=c.q;
     const r=document.createElement("div");r.className="it";
-    r.innerHTML=`<img src="${p.images[0]}" alt=""><div><b>${p.name}</b><br><small>المقاس ${c.size} — ${p.price} ${CURRENCY}</small></div><button aria-label="نقص">−</button><span>${c.q}</span><button aria-label="زيد">+</button>`;
+    r.innerHTML=`<img src="${p.images[0]}" alt=""><div><b>${p.name}</b><br><small>المقاس ${esc(c.size)}${c.color?" — "+esc(c.color):""} — ${p.price} ${CURRENCY}</small></div><button aria-label="نقص">−</button><span>${c.q}</span><button aria-label="زيد">+</button>`;
     const [m,pl]=r.querySelectorAll("button");
     m.onclick=()=>{c.q--;if(c.q<1)cart.splice(i,1);save();renderCart()};
     pl.onclick=()=>{c.q++;save();renderCart()};
@@ -230,7 +242,7 @@ $("#cities").innerHTML=CITY_HINTS.map(c=>`<option value="${c}">`).join("");
 $("#send").onclick=async()=>{
   const name=$("#cname").value.trim(),city=$("#ccity").value.trim();
   if(!city){alert("اكتب موقع التوصيل");return}
-  let tot=0;const lines=cart.map(c=>{const p=PRODUCTS.find(x=>x.id===c.id);tot+=p.price*c.q;return `${p.name} | مقاس ${c.size} | الكمية ${c.q} | ${p.price*c.q} ${CURRENCY}`});
+  let tot=0;const lines=cart.filter(c=>PRODUCTS.some(x=>x.id===c.id)).map(c=>{const p=PRODUCTS.find(x=>x.id===c.id);tot+=p.price*c.q;return `${(new DOMParser().parseFromString(p.name,"text/html")).body.textContent} | مقاس ${c.size}${c.color?" | لون "+c.color:""} | الكمية ${c.q} | ${p.price*c.q} ${CURRENCY}`});
   const total=tot+" "+CURRENCY;
   const wa=()=>{const msg=`طلب جديد من موقع ECHO\n${lines.map(l=>"- "+l).join("\n")}\nالمجموع: ${total}\nالدفع: ${pay}\nالاسم: ${name}\nموقع التوصيل: ${city}`;
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank")};
@@ -248,7 +260,24 @@ $("#send").onclick=async()=>{
 };
 $("#done").onclick=()=>{closeCart();step(0)};
 $("#faqpay").textContent=PAYMENT.join(" • ");
-renderShop();renderCart();
+function toProduct(id,d){
+  const imgs=[d.img,d.img2].filter(u=>typeof u==="string"&&(u.startsWith("data:image/")||u.startsWith("https://")));
+  if(!d.name||!imgs.length)return null;
+  const cl=(d.colors||[]).map(esc);
+  return {id,name:esc(d.name),sub:esc(d.col||""),price:+d.price||0,soon:!!d.soon,colors:cl,color:cl.join(" / "),
+    sizes:(d.sizes&&d.sizes.length?d.sizes:["مقاس واحد"]).map(esc),desc:esc(d.desc||""),images:imgs};
+}
+function loadProducts(){
+  const ok=typeof firebase!=="undefined"&&typeof firebaseConfig!=="undefined"&&firebaseConfig.apiKey&&!/YOUR|XXXX/.test(firebaseConfig.apiKey);
+  if(!ok){renderShop();renderCart();return}
+  $("#shop").innerHTML='<div class="empty">جاري تحميل المنتجات...</div>';
+  firebase.initializeApp(firebaseConfig);
+  firebase.firestore().collection("products").orderBy("t","desc").onSnapshot(snap=>{
+    PRODUCTS=snap.docs.filter(d=>!d.data().hidden).map(d=>toProduct(d.id,d.data())).filter(Boolean);
+    cart=cart.filter(c=>PRODUCTS.some(p=>p.id===c.id));save();renderShop();renderCart();
+  },()=>{PRODUCTS=[];renderShop();renderCart()});
+}
+loadProducts();
 </script>
 </body>
 </html>

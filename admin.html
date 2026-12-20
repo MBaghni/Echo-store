@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة تحكم ECHO</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f2f2;--ink:#000;--mut:#666;--acc:#000;--line:#ddd}
+*{box-sizing:border-box;margin:0}
+body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:16px}
+.w{max-width:720px;margin:auto}
+.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin-bottom:10px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--acc);color:#fff}
+button.g{background:#e3e6ea;color:var(--ink)}button.r{background:#b3261e}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item img{width:54px;height:72px;object-fit:cover;border-radius:6px;background:#dfe3e7}
+.item .t{flex:1}.item small{color:var(--mut);display:block}
+.item .b{display:flex;gap:6px;flex-wrap:wrap}.item .b button{padding:6px 10px;font-size:.85rem}
+.hid{opacity:.5}
+#msg{color:#b3261e;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="card" id="login">
+  <h2>تسجيل الدخول</h2>
+  <label for="em">البريد الإلكتروني</label><input id="em" type="email" autocomplete="username">
+  <label for="pw">كلمة السر</label><input id="pw" type="password" autocomplete="current-password">
+  <p style="margin-top:12px"><button onclick="login()">دخول</button></p><p id="msg"></p>
+</div>
+<div id="app" hidden>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="ft">إضافة منتج</h2><button class="g" onclick="firebase.auth().signOut()">خروج</button></div>
+    <label for="nm">اسم المنتج</label><input id="nm">
+    <label for="pr">السعر (د.ل)</label><input id="pr" type="number" min="0">
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="so" type="checkbox" style="width:auto"> قريباً (بدون سعر)</label>
+    <label for="co">المجموعة (اختياري، مثل: وصل جديد)</label><input id="co">
+    <label for="sz">المقاسات (افصل بفاصلة)</label><input id="sz" placeholder="S, M, L, XL">
+    <label for="cl">الألوان (افصل بفاصلة)</label><input id="cl" placeholder="أسود, أبيض">
+    <label for="ds">وصف</label><textarea id="ds" rows="2"></textarea>
+    <label for="im">صورة المنتج</label><input id="im" type="file" accept="image/*" onchange="prev()">
+    <img id="pv" alt="" style="max-height:160px;margin-top:8px" hidden>
+    <label for="im2">صورة ثانية - الخلف (اختياري)</label><input id="im2" type="file" accept="image/*" onchange="prev2()">
+    <img id="pv2" alt="" style="max-height:160px;margin-top:8px" hidden>
+    <p style="margin-top:14px;display:flex;gap:8px"><button onclick="saveP()" id="sv">حفظ المنتج</button><button class="g" onclick="reset()">إلغاء</button></p>
+    <p id="msg2" style="margin-top:8px;color:var(--acc)"></p>
+  </div>
+  <div class="card"><h2>المنتجات</h2><div id="list"></div></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore(),$=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let P=[],editId=null,imgData=null,imgData2=null,unsub=null;
+
+function login(){
+  $("msg").textContent="";
+  firebase.auth().signInWithEmailAndPassword($("em").value,$("pw").value).catch(()=>{$("msg").textContent="البريد أو كلمة السر غير صحيحة."});
+}
+firebase.auth().onAuthStateChanged(u=>{
+  $("login").hidden=!!u;$("app").hidden=!u;
+  if(unsub){unsub();unsub=null}
+  if(u)unsub=db.collection("products").orderBy("t","desc").onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,...d.data()}));list()});
+});
+function list(){
+  $("list").innerHTML=P.length?P.map(p=>`<div class="item ${p.hidden?"hid":""}"><img src="${esc(p.img)}" alt=""><div class="t"><b>${esc(p.name)}</b><small>${p.soon?"قريباً":esc(p.price)+" د.ل"}${p.hidden?" - مخفي":""}</small></div><div class="b"><button onclick="edit('${p.id}')">تعديل</button><button class="g" onclick="tog('${p.id}',${!p.hidden})">${p.hidden?"إظهار":"إخفاء"}</button><button class="r" onclick="del('${p.id}')">حذف</button></div></div>`).join(""):"<p>ما أضفت أي منتج بعد. استخدم النموذج فوق.</p>";
+}
+// ضغط الصورة قبل الحفظ (حتى ~800px) عشان الموقع يبقى خفيف
+function shrink(file){return new Promise((ok,no)=>{
+  const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{
+    const s=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement("canvas");
+    c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+    ok(c.toDataURL("image/jpeg",.72));};i.onerror=no;i.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
+async function prev(){
+  const f=$("im").files[0];if(!f)return;
+  imgData=await shrink(f);$("pv").src=imgData;$("pv").hidden=false;
+}
+async function prev2(){const f=$("im2").files[0];if(!f)return;imgData2=await shrink(f);$("pv2").src=imgData2;$("pv2").hidden=false}
+const arr=v=>v.split(/[,،]/).map(s=>s.trim()).filter(Boolean);
+async function saveP(){
+  const old=P.find(p=>p.id===editId),img=imgData||(old&&old.img);
+  const so=$("so").checked;
+  if(!$("nm").value.trim()||(!so&&!$("pr").value)||!img){$("msg2").textContent="اكتب الاسم والسعر وأضف صورة.";return}
+  const d={name:$("nm").value.trim(),price:so?0:+$("pr").value,soon:so,sizes:arr($("sz").value),colors:arr($("cl").value),desc:$("ds").value.trim(),col:$("co").value.trim(),img,img2:imgData2||(old&&old.img2)||""};
+  try{
+    if(editId)await db.collection("products").doc(editId).update(d);
+    else await db.collection("products").add({...d,hidden:false,t:Date.now()});
+    reset();$("msg2").textContent="تم حفظ المنتج.";
+  }catch(e){$("msg2").textContent="فشل الحفظ. تأكد من صلاحيات Firestore."}
+}
+function edit(id){
+  const p=P.find(x=>x.id===id);editId=id;imgData=null;imgData2=null;$("co").value=p.col||"";$("pv2").hidden=!p.img2;if(p.img2)$("pv2").src=p.img2;
+  $("nm").value=p.name;$("pr").value=p.soon?"":p.price;$("so").checked=!!p.soon;$("sz").value=(p.sizes||[]).join(", ");$("cl").value=(p.colors||[]).join(", ");$("ds").value=p.desc||"";
+  $("pv").src=p.img;$("pv").hidden=false;$("ft").textContent="تعديل منتج";scrollTo(0,0);
+}
+function reset(){editId=null;imgData=null;imgData2=null;$("so").checked=false;["nm","pr","co","sz","cl","ds","im","im2"].forEach(i=>$(i).value="");$("pv").hidden=true;$("pv2").hidden=true;$("ft").textContent="إضافة منتج";$("msg2").textContent=""}
+const tog=(id,h)=>db.collection("products").doc(id).update({hidden:h});
+function del(id){if(confirm("حذف المنتج نهائياً؟"))db.collection("products").doc(id).delete()}
+</script>
+</body>
+</html>
